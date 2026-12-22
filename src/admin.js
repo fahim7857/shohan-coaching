@@ -154,11 +154,12 @@ async function apiFetch(endpoint, options = {}) {
   return response;
 }
 
-// Upload helper: uploads base64 string to /api/upload
-async function uploadImageToServer(base64Image) {
-  const res = await apiFetch('/api/upload', {
+// Upload helper: uploads base64 string to /api/upload with explicit folder type ('teacher' | 'student')
+async function uploadImageToServer(base64Image, type = 'teacher') {
+  const normalizedType = type === 'student' ? 'student' : 'teacher';
+  const res = await apiFetch(`/api/upload?type=${normalizedType}`, {
     method: 'POST',
-    body: JSON.stringify({ image: base64Image }),
+    body: JSON.stringify({ image: base64Image, type: normalizedType }),
   });
 
   const data = await res.json();
@@ -504,7 +505,7 @@ async function handleTeacherFormSubmit(e) {
       saveText.textContent = 'ছবি অপ্টিমাইজ হচ্ছে...';
       const compressedBase64 = await compressImageFile(newFile);
       saveText.textContent = 'ছবি আপলোড হচ্ছে...';
-      imageUrl = await uploadImageToServer(compressedBase64);
+      imageUrl = await uploadImageToServer(compressedBase64, 'teacher');
     }
 
     saveText.textContent = 'সংরক্ষণ হচ্ছে...';
@@ -754,7 +755,7 @@ async function handleStudentFormSubmit(e) {
       saveText.textContent = 'ছবি অপ্টিমাইজ হচ্ছে...';
       const compressedBase64 = await compressImageFile(newFile);
       saveText.textContent = 'ছবি আপলোড হচ্ছে...';
-      imageUrl = await uploadImageToServer(compressedBase64);
+      imageUrl = await uploadImageToServer(compressedBase64, 'student');
     }
 
     saveText.textContent = 'সংরক্ষণ হচ্ছে...';

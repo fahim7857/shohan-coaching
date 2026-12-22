@@ -12,6 +12,12 @@
   --color-brand-accent: #38bdf8;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
 }
@@ -34,4 +40,90 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
+}
+
+/* Header & Mobile Drawer Stacking Safety */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background-color: #ffffff;
+}
+
+.site-navbar {
+  position: relative;
+  z-index: 52;
+}
+
+#mobile-backdrop {
+  z-index: 48;
+}
+
+#mobile-drawer {
+  z-index: 55;
+}
+
+#menu-btn {
+  position: relative;
+  z-index: 60;
+  touch-action: manipulation;
+}
+
+/* Continuous Scrolling Ticker Bar (Visible on BOTH Desktop & Mobile) */
+@keyframes smoothTicker {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.site-ticker {
+  position: relative;
+  z-index: 45;
+  width: 100%;
+  overflow: hidden;
+  display: block;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: smoothTicker 32s linear infinite;
+  will-change: transform;
+}
+
+.site-ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* Shared Profile Detail Modal (Teachers & Students) */
+.profile-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(7, 18, 36, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.profile-modal-backdrop.hidden {
+  display: none !important;
+}
+
+.profile-modal-card {
+  animation: profileModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: calc(100dvh - 2rem);
+}
+
+@keyframes profileModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

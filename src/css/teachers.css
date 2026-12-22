@@ -1,13 +1,19 @@
 /* Shohan's Coaching Kushtia - Teachers Page Styles */
 
 .teacher-profile-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform, box-shadow;
+  cursor: pointer;
 }
 
 .teacher-profile-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 28px -6px rgba(11, 29, 58, 0.12);
+}
+
+.teacher-profile-card:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 .teacher-profile-card:hover img {
@@ -22,4 +28,71 @@
   color: #1e293b;
   font-weight: 700;
   flex-shrink: 0;
+}
+
+/* Mobile (<= 768px): 3 compact cards per row, ONLY Name + Subject visible */
+@media (max-width: 768px) {
+  #teachers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: stretch;
+  }
+
+  #teachers-grid .teacher-profile-card {
+    border-radius: 0.75rem !important;
+    overflow: hidden;
+  }
+
+  #teachers-grid .teacher-profile-card:hover {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(11, 29, 58, 0.08);
+  }
+
+  #teachers-grid .teacher-profile-card:active {
+    transform: scale(0.98);
+  }
+
+  #teachers-grid .teacher-card-media {
+    aspect-ratio: 1 / 1.15 !important;
+  }
+
+  #teachers-grid .teacher-card-media img {
+    object-fit: cover !important;
+    object-position: top !important;
+  }
+
+  #teachers-grid .teacher-card-body {
+    padding: 7px 6px !important;
+    gap: 2px !important;
+    text-align: center;
+  }
+
+  #teachers-grid .teacher-detail-extra,
+  #teachers-grid .teacher-field-label-mobile-hide {
+    display: none !important;
+  }
+
+  #teachers-grid .teacher-card-name {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+  }
+
+  #teachers-grid .teacher-card-subject {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+  }
 }

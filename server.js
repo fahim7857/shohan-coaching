@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+import multer from 'multer';
+import db from './src/db.js';
 
 // Load environment variables from .env
 dotenv.config();
@@ -17,131 +19,50 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin1234';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'shohan_varsity_kushtia_secret_salt_2026';
 
 // Paths
-const dataDir = path.join(__dirname, 'data');
-const uploadsDir = path.join(__dirname, 'public', 'uploads');
-const teachersFile = path.join(dataDir, 'teachers.json');
-const studentsFile = path.join(dataDir, 'students.json');
+const uploadDirEnv = process.env.UPLOAD_DIR || './public/uploads';
+const uploadsDir = path.resolve(__dirname, uploadDirEnv);
+const teachersUploadsDir = path.join(uploadsDir, 'teachers');
+const studentsUploadsDir = path.join(uploadsDir, 'students');
 const distDir = path.join(__dirname, 'dist');
 
-// Ensure directories exist
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
+// Ensure upload subdirectories exist
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
-
-// Ensure initial teachers data exists
-if (!fs.existsSync(teachersFile)) {
-  const initialTeachers = [
-    {
-      id: "teacher-anu",
-      name: "আনোয়ার হোসেন অনু",
-      designation: "পরিচালক, সোহান'স কোচিং",
-      qualification: "বি এস সি ( অনার্স ), এম এস সি ( ANFT ), ইসলামী বিশ্ববিদ্যালয়",
-      instructor: "রসায়ন",
-      experience: "১৪ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCCnkHiORk7U75tu-qMuyjnGWZeH-lw3XzlhUF3nUDATpkbunEvY_1UjpRsEwazyKvZ2GN4rUOPuKdMbvU3yCPTJNhm2U68UfXd84t4vD3p6NSUdqe8UM4z2yNK9laMfBHPYWncAidwCxn1HV7Zf4jM3Ywu4G3NeSz8ue4gWHIZhqeEd_g-cfeddbV_o6uOpUrM7Y4lGWSkW-akSIQaBlAqHVlJXkc5XVyZ9OxRno7QeufPtMuuj2e3ww-PqdwQ57yjOw",
-      faculty: "science"
-    },
-    {
-      id: "teacher-shohan",
-      name: "মোঃ সোহানুর রহমান (সোহান)",
-      designation: "পরিচালক, সোহান'স কোচিং",
-      qualification: "বি এস সি ( অনার্স ), এম এস সি, ইসলামী বিশ্ববিদ্যালয়",
-      instructor: "রসায়ন",
-      experience: "১০ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuC9a8qIypA6yxaqvHCF7aSi9H2Mof7oLDArwpjOT0xGZK-CfFFlnKts3337w1CcmkTPhUeAqK02pzLGV9DZ7YTZpluTeUNYKwsPTzIBIq04sWeHahqgG-8F2Nv6ih1ipLu8L9aX1vRIiMWIDxEQRHXMkJyr5hGRDZ-KA_2REZ_FDu46ifcc66-bjYKRGoEtA9ZwqLNuq-I5N0ey6CCKVg5r1tg4cKT2A8FY3Ktro4HpGvYFIdwjhIFcuxnCGpxm5kl4Tg",
-      faculty: "science"
-    },
-    {
-      id: "teacher-sayeed",
-      name: "মোঃ সাঈদ হোসেন",
-      designation: "শিক্ষক, সোহান'স কোচিং",
-      qualification: "বি এস সি ( অনার্স ), এম এস সি ( প্রাণিবিজ্ঞান ), রাজশাহী বিশ্ববিদ্যালয়",
-      instructor: "জীববিজ্ঞান",
-      experience: "৮ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuC6sPU2MvS2s0s54jzOvOGsEsygPGlJtq9WBzU2vuTRm1pYliPeEDbCJqPcDq7DOsC6hQm0gljlnMuuIy1NM-p2A1Xtl8HJko55O6ZgeSd2LWFyHx5CZzCmXkcIHiYxwQeh_Mjk_8tMfsHlVIKtMEUNiN3x8lUS_eQRJ71yBua_cTy1mlqABVzhhhjh_7R5C7NCHnAHArmwi36D6hrelThDuRbDApYtcqFkye0CWCnHrv7uz0CWhqrhCKf0lPIJVGMNDw",
-      faculty: "science"
-    },
-    {
-      id: "teacher-ruhul",
-      name: "রুহুল আমিন",
-      designation: "শিক্ষক, সোহান'স কোচিং",
-      qualification: "বি এ ( অনার্স ), এম এ ( ইংরেজি ), ইসলামী বিশ্ববিদ্যালয়",
-      instructor: "ইংরেজি ও সাধারণ জ্ঞান",
-      experience: "৭ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAzIHIFEPYoHicZ7WtWaciV2icTK2WeeCvbqBMspMwgcUGIDS2FlrKlCtFPQwD2tCqBbZ_55v0YHbiW3zZxUReJyW7nUAVks6ie1JzVBHHTLCxdkec-2L4RYniOG8dqwFb6w17PHTl0l7ed5t5wAjyrhdX8-iPHKi5c43E7OUT1iZboGdyGQb5gm-4WHlVmk-qjr1Gu4tRxUwcvVRQVonDzdoXbY6vGu0u8oFL79A27q7KG7UaOcUE3G72rL9zigMq3Zw",
-      faculty: "humanities"
-    },
-    {
-      id: "teacher-hosen-ali",
-      name: "হোসেন আলী",
-      designation: "শিক্ষক, সোহান'স কোচিং",
-      qualification: "বি বি এ, এম বি এ ( অ্যাকাউন্টিং অ্যান্ড ইনফরমেশন সিস্টেমস ), ইসলামী বিশ্ববিদ্যালয়",
-      instructor: "হিসাববিজ্ঞান ও ব্যবসায় শিক্ষা",
-      experience: "৬ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAso7Q4je7rZElWviMybOgqnb8IFtLaMbK28BpY-ziRA0ok0B7dougfoGP-L0ukxePC4JiI8E9XUlSxPHyoEn51OoaCKwF-wsraP-sMg5eXHVPhY4FPBkz62aAIcjuV9aRjLAM7ZrwNNlc50CG78hirAxMtJwhSobKCcKCqKW2GcyWkz4LUYHImDaJbN0awQgOAp0B-dzJg70o71rM1NoxF5Mb2uCq2QR6QvNOaNaA2l0rRiMjZoJEW8zHetvI9HFac-g",
-      faculty: "commerce"
-    },
-    {
-      id: "teacher-apon",
-      name: "মোঃ আপন হোসেন",
-      designation: "শিক্ষক, সোহান'স কোচিং",
-      qualification: "বি এস সি ইঞ্জিনিয়ারিং ( সিভিল ), কুয়েট",
-      instructor: "উচ্চতর গণিত ও পদার্থবিজ্ঞান",
-      experience: "৭ বছর",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuD36Vrn7zOaX_NOsv_Bu8yIVZA3m-LpXyujac12mYcRNLSmu_DEd2FKPeohMmd-iWYeUHmy4xJlkoFomGFxGBv_LouCZH4h7LPeKNuIIhCKIAwMqRjK0Z54hlJfRIBu7JUusMaL1G4fxZDG5YBSVG07Vg27dTMHQcymtW4P0eQd7z-1gjdyZ6GYgnDgUqZj96dQlL-OLTJzQRtQaP09-cFXOKj2hU2WzDeVNPD14foyUCHbN7VInJW-sdraDg-BHp7rpg",
-      faculty: "science"
-    }
-  ];
-  fs.writeFileSync(teachersFile, JSON.stringify(initialTeachers, null, 2), 'utf-8');
+if (!fs.existsSync(teachersUploadsDir)) {
+  fs.mkdirSync(teachersUploadsDir, { recursive: true });
+}
+if (!fs.existsSync(studentsUploadsDir)) {
+  fs.mkdirSync(studentsUploadsDir, { recursive: true });
 }
 
-// Ensure initial students data exists (with faculty field)
-if (!fs.existsSync(studentsFile)) {
-  const initialStudents = [
-    {
-      id: "student-chabrin",
-      name: "ছাবরিন সুলতানা",
-      university: "ঢাকা বিশ্ববিদ্যালয় (ঢাবি)",
-      department: "আইন বিভাগ",
-      faculty: "humanities",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAHaeKS7xALas8DlrH7I6TRUW3WnUyf9P2XDVuLu0-l0UvJ5Oz8ZwHrj7Cf7r6ZZCtpX8pHSvxBZlqsAGi3uBlWtOocgxWjYqFjUNm-VbnWb6hTNgipTosKtbe3Vop9ryIkDS8n5kfgCu3pOUFNxldUy06AmZcWgFdw0uv8gzrtIZJPOpdfBi1aInfAcCi6bcgt_GWqy5YBuwK28BIqjAyvLvFjPlryViKnO660Wi9N9vIMfAY_ZT-egWl0RZANpsUC6w"
-    },
-    {
-      id: "student-bonya",
-      name: "বন্যা রানী সাহা",
-      university: "ঢাকা বিশ্ববিদ্যালয় (ঢাবি)",
-      department: "গণিত বিভাগ",
-      faculty: "science",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuD6XB6tRgWAq_P-oAMhvcBG7mWUGd-rQhui26TblLH8sRLuA9Ym4IwrpzUT7d6LYpsL_z_FVhuKaCIoVtWN7A_eK80MeLzoc2Ulm8vueKf0oacGuLzFNnRE75UCov5FptEHKABHytkK4-cqVOjj5GwTRAekS1RMqI0VJumwK9UfGxCy670c3rGF7A3uMBy5MzGnVCuY1oK1x1JGJiQK1pikBPTYnhoA_CpVkvrCGo3a7eEuNUE1JlJpHNuk4R4Sozy4aQ"
-    }
-  ];
-  fs.writeFileSync(studentsFile, JSON.stringify(initialStudents, null, 2), 'utf-8');
-}
-
-// Helper functions for reading & writing data
-function readData(filePath, fallback = []) {
-  try {
-    if (!fs.existsSync(filePath)) return fallback;
-    const content = fs.readFileSync(filePath, 'utf-8');
-    return JSON.parse(content);
-  } catch (err) {
-    console.error(`Error reading ${filePath}:`, err);
-    return fallback;
+// Multer storage configuration for persistent disk uploads with exact folder distinction
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const typeHint = (req.query?.type || req.body?.type || '').toString().toLowerCase();
+    const isStudent = typeHint === 'student' || req.originalUrl.includes('students') || req.baseUrl.includes('students');
+    cb(null, isStudent ? studentsUploadsDir : teachersUploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+    cb(null, `img-${uniqueSuffix}${ext}`);
   }
-}
+});
 
-function writeData(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-    return true;
-  } catch (err) {
-    console.error(`Error writing ${filePath}:`, err);
-    return false;
+const upload = multer({
+  storage,
+  limits: { fileSize: 2 * 1024 * 1024 }, // 2MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    if (mimetype && extname) {
+      return cb(null, true);
+    }
+    cb(new Error('শুধুমাত্র JPG, PNG বা WEBP ফরম্যাটের ছবি আপলোড করা যাবে।'));
   }
-}
+});
 
 // Express Middlewares
 app.use(express.json({ limit: '10mb' }));
@@ -165,7 +86,6 @@ app.use('/uploads', express.static(uploadsDir));
 // AUTHENTICATION & SECURITY (JWT + Rate Limit)
 // ==========================================
 
-// In-memory rate limiting map: ip -> { count, lockedUntil }
 const loginRateLimit = new Map();
 
 function getClientIp(req) {
@@ -185,7 +105,7 @@ function verifyToken(token) {
   if (parts.length !== 3) return null;
   const [header, body, signature] = parts;
   const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(`${header}.${body}`).digest('base64url');
-  
+
   const sigBuf = Buffer.from(signature);
   const expBuf = Buffer.from(expectedSig);
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
@@ -203,7 +123,6 @@ function verifyToken(token) {
   }
 }
 
-// Authentication Guard Middleware
 function requireAuth(req, res, next) {
   let token = null;
   const authHeader = req.headers.authorization;
@@ -231,7 +150,6 @@ app.post('/api/auth/login', (req, res) => {
   const now = Date.now();
   const attempt = loginRateLimit.get(ip) || { count: 0, lockedUntil: 0 };
 
-  // Check if locked out
   if (attempt.lockedUntil && now < attempt.lockedUntil) {
     const remainingMins = Math.ceil((attempt.lockedUntil - now) / 60000);
     return res.status(429).json({
@@ -246,13 +164,12 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(400).json({ error: 'পাসওয়ার্ড প্রদান করা আবশ্যক।' });
   }
 
-  // Safe timing comparison
   const isMatch = password === ADMIN_PASSWORD;
 
   if (!isMatch) {
     attempt.count = (attempt.count || 0) + 1;
     if (attempt.count >= 5) {
-      attempt.lockedUntil = now + 15 * 60 * 1000; // 15 minutes lockout
+      attempt.lockedUntil = now + 15 * 60 * 1000;
       loginRateLimit.set(ip, attempt);
       return res.status(429).json({
         error: '৫ বার ভুল পাসওয়ার্ড দেওয়ার কারণে একাউন্ট ১৫ মিনিটের জন্য লক করা হয়েছে।',
@@ -268,10 +185,8 @@ app.post('/api/auth/login', (req, res) => {
     });
   }
 
-  // Login successful: reset rate limit for this IP
   loginRateLimit.delete(ip);
 
-  // 12 hours token expiry
   const expiresAt = now + 12 * 60 * 60 * 1000;
   const token = createToken({
     role: 'admin',
@@ -287,28 +202,46 @@ app.post('/api/auth/login', (req, res) => {
   });
 });
 
-// GET /api/auth/verify
 app.get('/api/auth/verify', requireAuth, (req, res) => {
   res.json({ authenticated: true, role: 'admin', exp: req.admin.exp });
 });
 
-// POST /api/auth/logout
 app.post('/api/auth/logout', (req, res) => {
   res.json({ success: true, message: 'সফলভাবে লগআউট সম্পন্ন হয়েছে।' });
 });
 
 // ==========================================
-// IMAGE UPLOAD API (Max 2MB, jpg/png/webp)
+// IMAGE UPLOAD API (Multipart & Base64 fallback)
 // ==========================================
 
-app.post('/api/upload', requireAuth, (req, res) => {
+app.post('/api/upload', requireAuth, upload.single('image'), (req, res) => {
   try {
-    const { image, filename } = req.body;
+    if (req.file) {
+      const typeHint = (req.query?.type || req.body?.type || '').toString().toLowerCase();
+      const isStudent = typeHint === 'student';
+      const subFolder = isStudent ? 'students' : 'teachers';
+      const targetDir = isStudent ? studentsUploadsDir : teachersUploadsDir;
+      const actualPath = req.file.path;
+      const expectedPath = path.join(targetDir, req.file.filename);
+
+      if (actualPath !== expectedPath) {
+        fs.renameSync(actualPath, expectedPath);
+      }
+
+      const publicUrl = `/uploads/${subFolder}/${req.file.filename}`;
+      return res.json({
+        success: true,
+        url: publicUrl,
+        size: req.file.size
+      });
+    }
+
+    // Fallback if JSON base64 is passed in body
+    const { image, filename, type } = req.body;
     if (!image || typeof image !== 'string') {
       return res.status(400).json({ error: 'ছবির ফাইল প্রদান করা আবশ্যক।' });
     }
 
-    // Match base64 data URI format
     const matches = image.match(/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/);
     if (!matches) {
       return res.status(400).json({
@@ -321,7 +254,6 @@ app.post('/api/upload', requireAuth, (req, res) => {
     const base64Data = matches[2];
     const buffer = Buffer.from(base64Data, 'base64');
 
-    // 2 MB limit check
     const MAX_SIZE = 2 * 1024 * 1024;
     if (buffer.length > MAX_SIZE) {
       return res.status(400).json({
@@ -329,12 +261,17 @@ app.post('/api/upload', requireAuth, (req, res) => {
       });
     }
 
+    const normalizedType = (type || req.query?.type || '').toString().toLowerCase();
+    const isStudent = normalizedType === 'student';
+    const targetFolder = isStudent ? studentsUploadsDir : teachersUploadsDir;
+    const subFolder = isStudent ? 'students' : 'teachers';
+
     const uniqueName = `img-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    const destinationPath = path.join(uploadsDir, uniqueName);
+    const destinationPath = path.join(targetFolder, uniqueName);
 
     fs.writeFileSync(destinationPath, buffer);
 
-    const publicUrl = `/uploads/${uniqueName}`;
+    const publicUrl = `/uploads/${subFolder}/${uniqueName}`;
     return res.json({
       success: true,
       url: publicUrl,
@@ -347,16 +284,19 @@ app.post('/api/upload', requireAuth, (req, res) => {
 });
 
 // ==========================================
-// TEACHERS API
+// TEACHERS API (SQLite3 Powered)
 // ==========================================
 
-// Public GET /api/teachers
 app.get('/api/teachers', (req, res) => {
-  const teachers = readData(teachersFile, []);
-  res.json(teachers);
+  db.all('SELECT * FROM teachers ORDER BY created_at DESC', [], (err, rows) => {
+    if (err) {
+      console.error('Error fetching teachers:', err);
+      return res.status(500).json({ error: 'শিক্ষকদের তথ্য লোড করতে সমস্যা হয়েছে।' });
+    }
+    res.json(rows);
+  });
 });
 
-// Protected POST /api/teachers (Add teacher)
 app.post('/api/teachers', requireAuth, (req, res) => {
   const { name, designation, qualification, instructor, experience, faculty, image } = req.body;
 
@@ -369,95 +309,131 @@ app.post('/api/teachers', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
   }
 
-  const teachers = readData(teachersFile, []);
-  const newTeacher = {
-    id: `teacher-${Date.now()}`,
-    name: name.trim(),
-    designation: designation.trim(),
-    qualification: qualification.trim(),
-    instructor: instructor.trim(),
-    experience: experience.trim(),
-    faculty,
-    image: image.trim()
-  };
+  const id = `teacher-${Date.now()}`;
+  const query = `
+    INSERT INTO teachers (id, name, designation, qualification, instructor, experience, faculty, image)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `;
 
-  teachers.push(newTeacher);
-  writeData(teachersFile, teachers);
+  db.run(query, [id, name.trim(), designation.trim(), qualification.trim(), instructor.trim(), experience.trim(), faculty, image.trim()], function (err) {
+    if (err) {
+      console.error('Error inserting teacher:', err);
+      return res.status(500).json({ error: 'শিক্ষক সংরক্ষণ করতে সমস্যা হয়েছে।' });
+    }
 
-  return res.status(201).json({
-    success: true,
-    message: 'শিক্ষক সফলভাবে যুক্ত করা হয়েছে।',
-    teacher: newTeacher
+    const newTeacher = {
+      id,
+      name: name.trim(),
+      designation: designation.trim(),
+      qualification: qualification.trim(),
+      instructor: instructor.trim(),
+      experience: experience.trim(),
+      faculty,
+      image: image.trim()
+    };
+
+    return res.status(201).json({
+      success: true,
+      message: 'শিক্ষক সফলভাবে যুক্ত করা হয়েছে।',
+      teacher: newTeacher
+    });
   });
 });
 
-// Protected PUT /api/teachers/:id (Edit teacher)
 app.put('/api/teachers/:id', requireAuth, (req, res) => {
   const { id } = req.params;
   const { name, designation, qualification, instructor, experience, faculty, image } = req.body;
 
-  const teachers = readData(teachersFile, []);
-  const index = teachers.findIndex(t => t.id === id);
+  db.get('SELECT * FROM teachers WHERE id = ?', [id], (err, row) => {
+    if (err || !row) {
+      return res.status(404).json({ error: 'শিক্ষক খুঁজে পাওয়া যায়নি।' });
+    }
 
-  if (index === -1) {
-    return res.status(404).json({ error: 'শিক্ষক খুঁজে পাওয়া যায়নি।' });
-  }
+    if (faculty && !['science', 'humanities', 'commerce'].includes(faculty)) {
+      return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
+    }
 
-  if (faculty && !['science', 'humanities', 'commerce'].includes(faculty)) {
-    return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
-  }
+    const updated = {
+      name: name !== undefined ? name.trim() : row.name,
+      designation: designation !== undefined ? designation.trim() : row.designation,
+      qualification: qualification !== undefined ? qualification.trim() : row.qualification,
+      instructor: instructor !== undefined ? instructor.trim() : row.instructor,
+      experience: experience !== undefined ? experience.trim() : row.experience,
+      faculty: faculty !== undefined ? faculty : row.faculty,
+      image: image !== undefined ? image.trim() : row.image
+    };
 
-  const updatedTeacher = {
-    ...teachers[index],
-    name: name !== undefined ? name.trim() : teachers[index].name,
-    designation: designation !== undefined ? designation.trim() : teachers[index].designation,
-    qualification: qualification !== undefined ? qualification.trim() : teachers[index].qualification,
-    instructor: instructor !== undefined ? instructor.trim() : teachers[index].instructor,
-    experience: experience !== undefined ? experience.trim() : teachers[index].experience,
-    faculty: faculty !== undefined ? faculty : teachers[index].faculty,
-    image: image !== undefined ? image.trim() : teachers[index].image
-  };
+    const query = `
+      UPDATE teachers 
+      SET name = ?, designation = ?, qualification = ?, instructor = ?, experience = ?, faculty = ?, image = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `;
 
-  teachers[index] = updatedTeacher;
-  writeData(teachersFile, teachers);
+    db.run(query, [updated.name, updated.designation, updated.qualification, updated.instructor, updated.experience, updated.faculty, updated.image, id], function (err) {
+      if (err) {
+        console.error('Error updating teacher:', err);
+        return res.status(500).json({ error: 'শিক্ষকের তথ্য আপডেট করতে সমস্যা হয়েছে।' });
+      }
 
-  return res.json({
-    success: true,
-    message: 'শিক্ষকের তথ্য সফলভাবে আপডেট করা হয়েছে।',
-    teacher: updatedTeacher
+      if (image && row.image && row.image !== image && row.image.startsWith('/uploads/')) {
+        const oldFilePath = path.join(uploadsDir, '..', row.image);
+        if (fs.existsSync(oldFilePath)) {
+          try { fs.unlinkSync(oldFilePath); } catch { }
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: 'শিক্ষকের তথ্য সফলভাবে আপডেট করা হয়েছে।',
+        teacher: { id, ...updated }
+      });
+    });
   });
 });
 
-// Protected DELETE /api/teachers/:id (Delete teacher)
 app.delete('/api/teachers/:id', requireAuth, (req, res) => {
   const { id } = req.params;
-  let teachers = readData(teachersFile, []);
-  const exists = teachers.some(t => t.id === id);
 
-  if (!exists) {
-    return res.status(404).json({ error: 'শিক্ষক খুঁজে পাওয়া যায়নি।' });
-  }
+  db.get('SELECT * FROM teachers WHERE id = ?', [id], (err, row) => {
+    if (err || !row) {
+      return res.status(404).json({ error: 'শিক্ষক খুঁজে পাওয়া যায়নি।' });
+    }
 
-  teachers = teachers.filter(t => t.id !== id);
-  writeData(teachersFile, teachers);
+    db.run('DELETE FROM teachers WHERE id = ?', [id], function (err) {
+      if (err) {
+        console.error('Error deleting teacher:', err);
+        return res.status(500).json({ error: 'শিক্ষক মুছে ফেলতে সমস্যা হয়েছে।' });
+      }
 
-  return res.json({
-    success: true,
-    message: 'শিক্ষকের তথ্য সফলভাবে মুছে ফেলা হয়েছে।'
+      if (row.image && row.image.startsWith('/uploads/')) {
+        const filePath = path.join(uploadsDir, '..', row.image);
+        if (fs.existsSync(filePath)) {
+          try { fs.unlinkSync(filePath); } catch { }
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: 'শিক্ষকের তথ্য সফলভাবে মুছে ফেলা হয়েছে।'
+      });
+    });
   });
 });
 
 // ==========================================
-// ACHIEVEMENT STUDENTS API
+// ACHIEVEMENT STUDENTS API (SQLite3 Powered)
 // ==========================================
 
-// Public GET /api/students
 app.get('/api/students', (req, res) => {
-  const students = readData(studentsFile, []);
-  res.json(students);
+  db.all('SELECT * FROM students ORDER BY created_at DESC', [], (err, rows) => {
+    if (err) {
+      console.error('Error fetching students:', err);
+      return res.status(500).json({ error: 'শিক্ষার্থীদের তথ্য লোড করতে সমস্যা হয়েছে।' });
+    }
+    res.json(rows);
+  });
 });
 
-// Protected POST /api/students (Add student)
 app.post('/api/students', requireAuth, (req, res) => {
   const { name, university, department, faculty, image } = req.body;
 
@@ -470,77 +446,110 @@ app.post('/api/students', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
   }
 
-  const students = readData(studentsFile, []);
-  const newStudent = {
-    id: `student-${Date.now()}`,
-    name: name.trim(),
-    university: university.trim(),
-    department: department.trim(),
-    faculty,
-    image: image.trim()
-  };
+  const id = `student-${Date.now()}`;
+  const query = `
+    INSERT INTO students (id, name, university, department, faculty, image)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
 
-  students.push(newStudent);
-  writeData(studentsFile, students);
+  db.run(query, [id, name.trim(), university.trim(), department.trim(), faculty, image.trim()], function (err) {
+    if (err) {
+      console.error('Error inserting student:', err);
+      return res.status(500).json({ error: 'শিক্ষার্থী সংরক্ষণ করতে সমস্যা হয়েছে।' });
+    }
 
-  return res.status(201).json({
-    success: true,
-    message: 'সাফল্য অর্জনকারী শিক্ষার্থী সফলভাবে যুক্ত করা হয়েছে।',
-    student: newStudent
+    const newStudent = {
+      id,
+      name: name.trim(),
+      university: university.trim(),
+      department: department.trim(),
+      faculty,
+      image: image.trim()
+    };
+
+    return res.status(201).json({
+      success: true,
+      message: 'সাফল্য অর্জনকারী শিক্ষার্থী সফলভাবে যুক্ত করা হয়েছে।',
+      student: newStudent
+    });
   });
 });
 
-// Protected PUT /api/students/:id (Edit student)
 app.put('/api/students/:id', requireAuth, (req, res) => {
   const { id } = req.params;
   const { name, university, department, faculty, image } = req.body;
 
-  const students = readData(studentsFile, []);
-  const index = students.findIndex(s => s.id === id);
+  db.get('SELECT * FROM students WHERE id = ?', [id], (err, row) => {
+    if (err || !row) {
+      return res.status(404).json({ error: 'শিক্ষার্থী খুঁজে পাওয়া যায়নি।' });
+    }
 
-  if (index === -1) {
-    return res.status(404).json({ error: 'শিক্ষার্থী খুঁজে পাওয়া যায়নি।' });
-  }
+    if (faculty && !['science', 'humanities', 'commerce'].includes(faculty)) {
+      return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
+    }
 
-  if (faculty && !['science', 'humanities', 'commerce'].includes(faculty)) {
-    return res.status(400).json({ error: 'অনুষদ অবশ্যই বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা হতে হবে।' });
-  }
+    const updated = {
+      name: name !== undefined ? name.trim() : row.name,
+      university: university !== undefined ? university.trim() : row.university,
+      department: department !== undefined ? department.trim() : row.department,
+      faculty: faculty !== undefined ? faculty : row.faculty,
+      image: image !== undefined ? image.trim() : row.image
+    };
 
-  const updatedStudent = {
-    ...students[index],
-    name: name !== undefined ? name.trim() : students[index].name,
-    university: university !== undefined ? university.trim() : students[index].university,
-    department: department !== undefined ? department.trim() : students[index].department,
-    faculty: faculty !== undefined ? faculty : students[index].faculty,
-    image: image !== undefined ? image.trim() : students[index].image
-  };
+    const query = `
+      UPDATE students 
+      SET name = ?, university = ?, department = ?, faculty = ?, image = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `;
 
-  students[index] = updatedStudent;
-  writeData(studentsFile, students);
+    db.run(query, [updated.name, updated.university, updated.department, updated.faculty, updated.image, id], function (err) {
+      if (err) {
+        console.error('Error updating student:', err);
+        return res.status(500).json({ error: 'শিক্ষার্থীর তথ্য আপডেট করতে সমস্যা হয়েছে।' });
+      }
 
-  return res.json({
-    success: true,
-    message: 'শিক্ষার্থীর তথ্য সফলভাবে আপডেট করা হয়েছে।',
-    student: updatedStudent
+      if (image && row.image && row.image !== image && row.image.startsWith('/uploads/')) {
+        const oldFilePath = path.join(uploadsDir, '..', row.image);
+        if (fs.existsSync(oldFilePath)) {
+          try { fs.unlinkSync(oldFilePath); } catch { }
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: 'শিক্ষার্থীর তথ্য সফলভাবে আপডেট করা হয়েছে।',
+        student: { id, ...updated }
+      });
+    });
   });
 });
 
-// Protected DELETE /api/students/:id (Delete student)
 app.delete('/api/students/:id', requireAuth, (req, res) => {
   const { id } = req.params;
-  let students = readData(studentsFile, []);
-  const exists = students.some(s => s.id === id);
 
-  if (!exists) {
-    return res.status(404).json({ error: 'শিক্ষার্থী খুঁজে পাওয়া যায়নি।' });
-  }
+  db.get('SELECT * FROM students WHERE id = ?', [id], (err, row) => {
+    if (err || !row) {
+      return res.status(404).json({ error: 'শিক্ষার্থী খুঁজে পাওয়া যায়নি।' });
+    }
 
-  students = students.filter(s => s.id !== id);
-  writeData(studentsFile, students);
+    db.run('DELETE FROM students WHERE id = ?', [id], function (err) {
+      if (err) {
+        console.error('Error deleting student:', err);
+        return res.status(500).json({ error: 'শিক্ষার্থী মুছে ফেলতে সমস্যা হয়েছে।' });
+      }
 
-  return res.json({
-    success: true,
-    message: 'শিক্ষার্থীর তথ্য সফলভাবে মুছে ফেলা হয়েছে।'
+      if (row.image && row.image.startsWith('/uploads/')) {
+        const filePath = path.join(uploadsDir, '..', row.image);
+        if (fs.existsSync(filePath)) {
+          try { fs.unlinkSync(filePath); } catch { }
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: 'শিক্ষার্থীর তথ্য সফলভাবে মুছে ফেলা হয়েছে।'
+      });
+    });
   });
 });
 
@@ -551,7 +560,6 @@ app.delete('/api/students/:id', requireAuth, (req, res) => {
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
 
-  // SPA fallback for HTML pages
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
@@ -567,7 +575,7 @@ if (fs.existsSync(distDir)) {
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Server Error:', err);
-  res.status(500).json({ error: 'সার্ভারে অভ্যন্তরীণ ত্রুটি দেখা দিয়েছে।' });
+  res.status(500).json({ error: err.message || 'সার্ভারে অভ্যন্তরীণ ত্রুটি দেখা দিয়েছে।' });
 });
 
 // Start Express Server
@@ -576,7 +584,8 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(` Shohan's Varsity Admission Coaching Kushtia Server `);
   console.log(`====================================================`);
   console.log(`🚀 Server running on: http://localhost:${PORT}`);
-  console.log(`📁 Uploads available at: http://localhost:${PORT}/uploads`);
+  console.log(`📁 Uploads directory: ${uploadsDir}`);
+  console.log(`🗄️ Database: SQLite3 (${process.env.DB_PATH || './data/database.sqlite'})`);
   console.log(`🔒 Admin Auth: Rate limiting active (max 5 failed attempts)`);
   console.log(`====================================================`);
 });

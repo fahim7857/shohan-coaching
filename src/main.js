@@ -298,29 +298,42 @@ export function handleHashChange() {
 }
 
 // 4. MOBILE DRAWER CONTROLLER
+let mobileMenuInitialized = false;
+
 export function toggleMobileMenu() {
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.getElementById('mobile-backdrop');
-  const iconOpen = document.getElementById('menu-icon-open');
-  const iconClose = document.getElementById('menu-icon-close');
-
   if (!drawer || !backdrop) return;
 
   const isOpen = !drawer.classList.contains('hidden');
   if (isOpen) {
     closeMobileMenu();
   } else {
-    drawer.classList.remove('hidden');
-    backdrop.classList.remove('hidden');
-    if (iconOpen) iconOpen.classList.add('hidden');
-    if (iconClose) iconClose.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    openMobileMenu();
   }
+}
+
+export function openMobileMenu() {
+  const drawer = document.getElementById('mobile-drawer');
+  const backdrop = document.getElementById('mobile-backdrop');
+  const menuBtn = document.getElementById('menu-btn');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  if (!drawer || !backdrop) return;
+
+  drawer.classList.remove('hidden');
+  backdrop.classList.remove('hidden');
+  if (iconOpen) iconOpen.classList.add('hidden');
+  if (iconClose) iconClose.classList.remove('hidden');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
 }
 
 export function closeMobileMenu() {
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.getElementById('mobile-backdrop');
+  const menuBtn = document.getElementById('menu-btn');
   const iconOpen = document.getElementById('menu-icon-open');
   const iconClose = document.getElementById('menu-icon-close');
 
@@ -328,6 +341,202 @@ export function closeMobileMenu() {
   if (backdrop) backdrop.classList.add('hidden');
   if (iconOpen) iconOpen.classList.remove('hidden');
   if (iconClose) iconClose.classList.add('hidden');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+function initMobileMenu() {
+  if (mobileMenuInitialized) return;
+  const menuBtn = document.getElementById('menu-btn');
+  const backdrop = document.getElementById('mobile-backdrop');
+  const drawer = document.getElementById('mobile-drawer');
+
+  if (menuBtn) {
+    menuBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleMobileMenu();
+    });
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener('click', () => {
+      closeMobileMenu();
+    });
+  }
+
+  if (drawer) {
+    drawer.addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (link) {
+        closeMobileMenu();
+      }
+    });
+  }
+
+  mobileMenuInitialized = true;
+}
+
+// 4B. SHARED ACCESSIBLE PROFILE DETAIL MODAL (Teachers & Students)
+function getFacultyLabel(faculty) {
+  switch (faculty) {
+    case 'science':
+      return { text: 'বিজ্ঞান অনুষদ', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
+    case 'humanities':
+      return { text: 'মানবিক অনুষদ', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+    case 'commerce':
+      return { text: 'ব্যবসায় শিক্ষা অনুষদ', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+    default:
+      return null;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function ensureProfileDetailModal() {
+  let modal = document.getElementById('profile-detail-modal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'profile-detail-modal';
+  modal.className = 'profile-modal-backdrop hidden';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'profile-detail-modal-title');
+  modal.innerHTML = `
+    <div class="profile-modal-card relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col font-bn">
+      <button
+        type="button"
+        id="profile-detail-close-btn"
+        class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        aria-label="বন্ধ করুন"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="relative w-full aspect-[4/3.6] bg-slate-100 overflow-hidden border-b border-slate-200 shrink-0">
+        <img id="profile-detail-img" src="" alt="" class="w-full h-full object-cover object-top" />
+        <div id="profile-detail-badge" class="absolute bottom-3 left-3"></div>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-3">
+        <div>
+          <p id="profile-detail-eyebrow" class="text-[11px] font-bold uppercase tracking-wider text-sky-600 font-sans"></p>
+          <h3 id="profile-detail-modal-title" class="text-xl font-extrabold text-[#0b1d3a] leading-snug mt-0.5"></h3>
+        </div>
+        <div id="profile-detail-rows" class="space-y-2.5 text-sm pt-2 border-t border-slate-100"></div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeProfileModal();
+    }
+  });
+
+  const closeBtn = modal.querySelector('#profile-detail-close-btn');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeProfileModal);
+  }
+
+  return modal;
+}
+
+export function openTeacherModal(teacherId) {
+  const teacher = activeTeachers.find(t => String(t.id) === String(teacherId));
+  if (!teacher) return;
+
+  const modal = ensureProfileDetailModal();
+  const img = document.getElementById('profile-detail-img');
+  const badge = document.getElementById('profile-detail-badge');
+  const eyebrow = document.getElementById('profile-detail-eyebrow');
+  const title = document.getElementById('profile-detail-modal-title');
+  const rows = document.getElementById('profile-detail-rows');
+
+  img.src = teacher.image || '';
+  img.alt = teacher.name || 'শিক্ষক';
+  eyebrow.textContent = 'FACULTY MEMBER • শিক্ষক পরিষদ';
+  title.textContent = teacher.name || '';
+
+  const facultyInfo = getFacultyLabel(teacher.faculty);
+  badge.innerHTML = facultyInfo
+    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border shadow-sm ${facultyInfo.cls}">${escapeHtml(facultyInfo.text)}</span>`
+    : '';
+
+  const items = [
+    { label: 'পদবি/পরিচয়', value: teacher.designation },
+    { label: 'বিষয় / ইন্সট্রাক্টর', value: teacher.instructor, valueCls: 'text-[#e11d48] font-bold' },
+    { label: 'শিক্ষাগত যোগ্যতা', value: teacher.qualification },
+    { label: 'অভিজ্ঞতা', value: teacher.experience }
+  ].filter(item => item.value);
+
+  rows.innerHTML = items.map(item => `
+    <div class="flex flex-col sm:flex-row sm:items-start gap-0.5 sm:gap-2 pb-2 border-b border-slate-100 last:border-b-0 last:pb-0">
+      <span class="font-bold text-slate-800 shrink-0 sm:w-32">${escapeHtml(item.label)}:</span>
+      <span class="${item.valueCls || 'text-slate-700'} leading-snug">${escapeHtml(item.value)}</span>
+    </div>
+  `).join('');
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  const closeBtn = document.getElementById('profile-detail-close-btn');
+  if (closeBtn) closeBtn.focus();
+}
+
+export function openStudentModal(studentId) {
+  const student = activeStudents.find(s => String(s.id) === String(studentId));
+  if (!student) return;
+
+  const modal = ensureProfileDetailModal();
+  const img = document.getElementById('profile-detail-img');
+  const badge = document.getElementById('profile-detail-badge');
+  const eyebrow = document.getElementById('profile-detail-eyebrow');
+  const title = document.getElementById('profile-detail-modal-title');
+  const rows = document.getElementById('profile-detail-rows');
+
+  img.src = student.image || '';
+  img.alt = student.name || 'শিক্ষার্থী';
+  eyebrow.textContent = 'ADMISSION SUCCESS • সাফল্যের নজির';
+  title.textContent = student.name || '';
+
+  const facultyInfo = getFacultyLabel(student.faculty);
+  badge.innerHTML = facultyInfo
+    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border shadow-sm ${facultyInfo.cls}">${escapeHtml(facultyInfo.text)}</span>`
+    : '';
+
+  const items = [
+    { label: 'বিশ্ববিদ্যালয়', value: student.university, valueCls: 'text-[#0284c7] font-bold' },
+    { label: 'বিভাগ', value: student.department },
+    { label: 'অনুষদ', value: facultyInfo ? facultyInfo.text : '' },
+    { label: 'অর্জন', value: student.achievement }
+  ].filter(item => item.value);
+
+  rows.innerHTML = items.map(item => `
+    <div class="flex flex-col sm:flex-row sm:items-start gap-0.5 sm:gap-2 pb-2 border-b border-slate-100 last:border-b-0 last:pb-0">
+      <span class="font-bold text-slate-800 shrink-0 sm:w-28">${escapeHtml(item.label)}:</span>
+      <span class="${item.valueCls || 'text-slate-700'} leading-snug">${escapeHtml(item.value)}</span>
+    </div>
+  `).join('');
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  const closeBtn = document.getElementById('profile-detail-close-btn');
+  if (closeBtn) closeBtn.focus();
+}
+
+export function closeProfileModal() {
+  const modal = document.getElementById('profile-detail-modal');
+  if (modal) modal.classList.add('hidden');
   document.body.style.overflow = '';
 }
 
@@ -342,40 +551,63 @@ export function renderTeachers() {
   });
 
   container.innerHTML = filtered.map(teacher => `
-    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group">
-      <div class="relative bg-slate-100 overflow-hidden aspect-[4/4.8]">
+    <div
+      class="teacher-profile-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group min-w-0"
+      role="button"
+      tabindex="0"
+      data-teacher-id="${escapeHtml(teacher.id)}"
+      aria-label="${escapeHtml(teacher.name)} - বিস্তারিত দেখুন"
+    >
+      <div class="teacher-card-media relative bg-slate-100 overflow-hidden aspect-[4/4.8]">
         <img
-          src="${teacher.image}"
-          alt="${teacher.name}"
+          src="${escapeHtml(teacher.image)}"
+          alt="${escapeHtml(teacher.name)}"
           class="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-300"
           loading="lazy"
         />
       </div>
 
-      <div class="p-5 space-y-2.5 text-sm font-bn">
-        <div class="flex items-start gap-1.5">
-          <span class="font-bold text-slate-800 shrink-0">নাম:</span>
-          <span class="text-slate-900 font-semibold">${teacher.name}</span>
+      <div class="teacher-card-body p-5 flex flex-col gap-2 text-sm font-bn">
+        <div class="flex items-start justify-center md:justify-start gap-1.5 min-w-0">
+          <span class="teacher-field-label-mobile-hide font-bold text-slate-800 shrink-0">নাম:</span>
+          <span class="teacher-card-name text-slate-900 font-semibold">${escapeHtml(teacher.name)}</span>
         </div>
-        <div class="flex items-start gap-1.5">
+        <div class="teacher-detail-extra flex items-start gap-1.5">
           <span class="font-bold text-slate-800 shrink-0">পদবি/পরিচয়:</span>
-          <span class="text-slate-700">${teacher.designation}</span>
+          <span class="text-slate-700">${escapeHtml(teacher.designation)}</span>
         </div>
-        <div class="flex items-start gap-1.5">
+        <div class="teacher-detail-extra flex items-start gap-1.5">
           <span class="font-bold text-slate-800 shrink-0">শিক্ষাগত যোগ্যতা:</span>
-          <span class="text-slate-700 leading-snug">${teacher.qualification}</span>
+          <span class="text-slate-700 leading-snug">${escapeHtml(teacher.qualification)}</span>
         </div>
-        <div class="flex items-start gap-1.5">
-          <span class="font-bold text-slate-800 shrink-0">ইন্সট্রাক্টর:</span>
-          <span class="text-[#e11d48] font-semibold">${teacher.instructor}</span>
+        <div class="flex items-start justify-center md:justify-start gap-1.5 min-w-0">
+          <span class="teacher-field-label-mobile-hide font-bold text-slate-800 shrink-0">ইন্সট্রাক্টর:</span>
+          <span class="teacher-card-subject text-[#e11d48] font-semibold">${escapeHtml(teacher.instructor)}</span>
         </div>
-        <div class="flex items-start gap-1.5">
+        <div class="teacher-detail-extra flex items-start gap-1.5">
           <span class="font-bold text-slate-800 shrink-0">অভিজ্ঞতা:</span>
-          <span class="text-slate-700">${teacher.experience}</span>
+          <span class="text-slate-700">${escapeHtml(teacher.experience)}</span>
         </div>
       </div>
     </div>
   `).join('');
+
+  if (!container.dataset.modalBound) {
+    container.dataset.modalBound = 'true';
+    container.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-teacher-id]');
+      if (card) openTeacherModal(card.getAttribute('data-teacher-id'));
+    });
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('[data-teacher-id]');
+        if (card) {
+          e.preventDefault();
+          openTeacherModal(card.getAttribute('data-teacher-id'));
+        }
+      }
+    });
+  }
 }
 
 export function setFacultyFilter(faculty) {
@@ -421,37 +653,57 @@ export function renderStudents() {
   if (emptyState) emptyState.classList.add('hidden');
 
   container.innerHTML = filtered.map(student => `
-    <div class="student-success-card bg-slate-50 rounded-lg sm:rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group min-w-0">
-      <div class="relative bg-white aspect-square sm:aspect-[4/4.8] overflow-hidden border-b border-slate-200">
+    <div
+      class="student-success-card bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col group min-w-0"
+      role="button"
+      tabindex="0"
+      data-student-id="${escapeHtml(student.id)}"
+      aria-label="${escapeHtml(student.name)} - বিস্তারিত দেখুন"
+    >
+      <div class="student-card-media relative bg-white aspect-square sm:aspect-[4/4.8] overflow-hidden border-b border-slate-200">
         <img
-          src="${student.image}"
-          alt="${student.name}"
+          src="${escapeHtml(student.image)}"
+          alt="${escapeHtml(student.name)}"
           class="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-300"
           loading="lazy"
         />
       </div>
 
-      <div class="student-info p-1 sm:p-5 space-y-0.5 sm:space-y-2.5 text-[8px] sm:text-sm leading-tight font-bn text-center sm:text-left">
-        <!-- নাম -->
-        <div class="font-bold text-slate-900 leading-tight sm:flex sm:items-start sm:gap-1.5">
-          <span class="hidden sm:inline font-bold text-slate-800 shrink-0">নাম:</span>
-          <span class="text-slate-900 font-semibold break-words">${student.name}</span>
+      <div class="student-info p-1.5 sm:p-5 flex flex-col gap-0.5 sm:gap-2 text-[10px] sm:text-sm leading-tight font-bn text-center md:text-left">
+        <div class="font-bold text-slate-900 leading-tight md:flex md:items-start md:gap-1.5 min-w-0">
+          <span class="student-field-label-mobile-hide hidden md:inline font-bold text-slate-800 shrink-0">নাম:</span>
+          <span class="student-card-name text-slate-900 font-semibold break-words">${escapeHtml(student.name)}</span>
         </div>
 
-        <!-- বিশ্ববিদ্যালয় (মোবাইলে শুধু এটাই দেখাবে) -->
-        <div class="text-[#0284c7] font-semibold sm:flex sm:items-start sm:gap-1.5">
-          <span class="hidden sm:inline font-bold text-slate-800 shrink-0">বিশ্ববিদ্যালয়:</span>
-          <span class="sm:text-[#0284c7] break-words">${student.university}</span>
+        <div class="text-[#0284c7] font-semibold md:flex md:items-start md:gap-1.5 min-w-0">
+          <span class="student-field-label-mobile-hide hidden md:inline font-bold text-slate-800 shrink-0">বিশ্ববিদ্যালয়:</span>
+          <span class="student-card-uni md:text-[#0284c7] break-words">${escapeHtml(student.university)}</span>
         </div>
 
-        <!-- বিভাগ (শুধু ট্যাবলেট/ডেস্কটপে) -->
-        <div class="hidden sm:flex items-start gap-1.5">
+        <div class="student-detail-extra hidden md:flex items-start gap-1.5">
           <span class="font-bold text-slate-800 shrink-0">বিভাগ:</span>
-          <span class="text-slate-700">${student.department}</span>
+          <span class="text-slate-700">${escapeHtml(student.department)}</span>
         </div>
       </div>
     </div>
   `).join('');
+
+  if (!container.dataset.modalBound) {
+    container.dataset.modalBound = 'true';
+    container.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-student-id]');
+      if (card) openStudentModal(card.getAttribute('data-student-id'));
+    });
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('[data-student-id]');
+        if (card) {
+          e.preventDefault();
+          openStudentModal(card.getAttribute('data-student-id'));
+        }
+      }
+    });
+  }
 }
 
 // Dynamic Filter Population for Students Page
@@ -867,7 +1119,11 @@ export function toggleFaq(idx) {
 // 11. EXPOSE TO WINDOW FOR INLINE EVENT LISTENERS
 window.navigateTo = navigateTo;
 window.toggleMobileMenu = toggleMobileMenu;
+window.openMobileMenu = openMobileMenu;
 window.closeMobileMenu = closeMobileMenu;
+window.openTeacherModal = openTeacherModal;
+window.openStudentModal = openStudentModal;
+window.closeProfileModal = closeProfileModal;
 window.setFacultyFilter = setFacultyFilter;
 window.openTeacherHeroLightbox = openTeacherHeroLightbox;
 window.closeTeacherHeroLightbox = closeTeacherHeroLightbox;
@@ -908,6 +1164,12 @@ function initializeApp() {
       unitSelect.value = decodeURIComponent(selectedUnit);
     }
   }
+
+  // Initialize single mobile menu toggle listener
+  initMobileMenu();
+
+  // Ensure accessible detail modal exists
+  ensureProfileDetailModal();
 
   // Load dynamic data from API (with instant static fallback)
   loadTeachers();
@@ -980,6 +1242,7 @@ function initializeApp() {
       if (e.key === 'ArrowLeft') prevGallerySlide();
     }
     if (e.key === 'Escape') {
+      closeProfileModal();
       closeTeacherHeroLightbox();
       closeImageLightbox();
       closeCourseModal();
