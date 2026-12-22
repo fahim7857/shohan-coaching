@@ -18,7 +18,6 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           about: path.resolve(__dirname, 'about.html'),
-          courses: path.resolve(__dirname, 'courses.html'),
           teachers: path.resolve(__dirname, 'teachers.html'),
           achievements: path.resolve(__dirname, 'achievements.html'),
           gallery: path.resolve(__dirname, 'gallery.html'),

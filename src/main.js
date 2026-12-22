@@ -269,7 +269,7 @@ let touchStartX = null;
 let touchEndX = null;
 
 // 3. ROUTER / PAGE SWITCHER (Multi-Page Architecture Support)
-const validPages = ['home', 'about', 'courses', 'teachers', 'achievements', 'gallery', 'contact'];
+const validPages = ['home', 'about', 'teachers', 'achievements', 'gallery', 'contact'];
 
 export function navigateTo(pageId) {
   if (!validPages.includes(pageId)) {
@@ -991,116 +991,7 @@ export function closeImageLightbox() {
   if (modal) modal.classList.add('hidden');
 }
 
-export function openCourseModal(programId) {
-  const prog = COURSE_PROGRAMS.find(p => p.id === programId);
-  if (!prog) return;
-
-  const modal = document.getElementById('modal-course-details');
-  if (!modal) return;
-
-  document.getElementById('modal-course-unitcode').textContent = prog.unitCode;
-  document.getElementById('modal-course-title').textContent = prog.title;
-  document.getElementById('modal-course-subtitle').textContent = prog.subtitle;
-  document.getElementById('modal-course-desc').textContent = prog.description;
-  document.getElementById('modal-course-classes').textContent = `${prog.classesCount}+ টি`;
-  document.getElementById('modal-course-exams').textContent = `${prog.examsCount}+ টি`;
-  document.getElementById('modal-course-duration').textContent = prog.duration;
-
-  // Subjects
-  document.getElementById('modal-course-subjects').innerHTML = prog.subjects.map(s => `
-    <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-sky-50 text-sky-800 font-semibold text-xs border border-sky-200">
-      ${s}
-    </span>
-  `).join('');
-
-  // Highlights
-  document.getElementById('modal-course-highlights').innerHTML = prog.highlights.map(h => `
-    <li class="flex items-start gap-2 text-slate-600">
-      <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-      <span>${h}</span>
-    </li>
-  `).join('');
-
-  // Batch times
-  document.getElementById('modal-course-times').innerHTML = prog.batchTimes.map(t => `
-    <span class="px-2.5 sm:px-3 py-1 bg-slate-100 rounded-md text-xs text-slate-700">
-      ${t}
-    </span>
-  `).join('');
-
-  // Apply action
-  const applyBtn = document.getElementById('modal-course-apply-btn');
-  if (applyBtn) {
-    applyBtn.onclick = () => {
-      closeCourseModal();
-      applyCourse(prog.title);
-    };
-  }
-
-  modal.classList.remove('hidden');
-}
-
-export function closeCourseModal() {
-  const modal = document.getElementById('modal-course-details');
-  if (modal) modal.classList.add('hidden');
-}
-
-export function applyCourse(courseTitle) {
-  let unitValue = "বিজ্ঞান বিভাগ (মেডিকেল/ভার্সিটি 'ক'/প্রকৌশল)";
-  if (courseTitle.includes('মানবিক')) {
-    unitValue = "মানবিক বিভাগ (ভার্সিটি 'খ'/আইন)";
-  } else if (courseTitle.includes('ব্যবসায়')) {
-    unitValue = "ব্যবসায় শিক্ষা বিভাগ (ভার্সিটি 'গ')";
-  }
-
-  const select = document.getElementById('inquiry-unit');
-  if (select) {
-    select.value = unitValue;
-    const formEl = document.getElementById('inquiry-form');
-    if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else {
-    window.location.href = `/contact.html?unit=${encodeURIComponent(unitValue)}`;
-  }
-}
-
-// 9. CONTACT FORM & ADMISSION SLIP
-export function handleInquirySubmit(e) {
-  e.preventDefault();
-  const name = document.getElementById('inquiry-name').value;
-  const phone = document.getElementById('inquiry-phone').value;
-  const unit = document.getElementById('inquiry-unit').value;
-  const college = document.getElementById('inquiry-college').value;
-  const token = `SHN-KU-${Math.floor(100000 + Math.random() * 900000)}`;
-
-  document.getElementById('slip-token').textContent = token;
-  document.getElementById('slip-name').textContent = name;
-  document.getElementById('slip-phone').textContent = phone;
-  document.getElementById('slip-unit').textContent = unit;
-  document.getElementById('slip-college').textContent = college || 'কুষ্টিয়া অঞ্চল';
-
-  const modal = document.getElementById('modal-slip');
-  if (modal) modal.classList.remove('hidden');
-}
-
-export function closeSlipModal() {
-  const modal = document.getElementById('modal-slip');
-  if (modal) modal.classList.add('hidden');
-  document.getElementById('inquiry-form').reset();
-}
-
-export function copySlipToken() {
-  const token = document.getElementById('slip-token').textContent;
-  if (token) {
-    navigator.clipboard.writeText(token);
-    const feedback = document.getElementById('slip-copy-feedback');
-    if (feedback) {
-      feedback.classList.remove('hidden');
-      setTimeout(() => feedback.classList.add('hidden'), 2000);
-    }
-  }
-}
-
-// 10. FAQS ACCORDION
+// 9. FAQS ACCORDION
 export function toggleFaq(idx) {
   const ans = document.getElementById(`faq-ans-${idx}`);
   const icon = document.getElementById(`faq-icon-${idx}`);
@@ -1129,12 +1020,6 @@ window.openTeacherHeroLightbox = openTeacherHeroLightbox;
 window.closeTeacherHeroLightbox = closeTeacherHeroLightbox;
 window.openImageLightbox = openImageLightbox;
 window.closeImageLightbox = closeImageLightbox;
-window.openCourseModal = openCourseModal;
-window.closeCourseModal = closeCourseModal;
-window.applyCourse = applyCourse;
-window.handleInquirySubmit = handleInquirySubmit;
-window.closeSlipModal = closeSlipModal;
-window.copySlipToken = copySlipToken;
 window.toggleFaq = toggleFaq;
 window.nextGallerySlide = nextGallerySlide;
 window.prevGallerySlide = prevGallerySlide;
@@ -1155,16 +1040,6 @@ window.openCurrentSlideLightbox = () => {
 
 // 12. INITIALIZATION ON DOM LOAD
 function initializeApp() {
-  // Check URL query parameters for pre-selected unit (e.g. from course card)
-  const urlParams = new URLSearchParams(window.location.search);
-  const selectedUnit = urlParams.get('unit');
-  if (selectedUnit) {
-    const unitSelect = document.getElementById('inquiry-unit');
-    if (unitSelect) {
-      unitSelect.value = decodeURIComponent(selectedUnit);
-    }
-  }
-
   // Initialize single mobile menu toggle listener
   initMobileMenu();
 
@@ -1245,8 +1120,6 @@ function initializeApp() {
       closeProfileModal();
       closeTeacherHeroLightbox();
       closeImageLightbox();
-      closeCourseModal();
-      closeSlipModal();
       closeMobileMenu();
     }
   });

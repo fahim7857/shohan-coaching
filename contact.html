@@ -55,7 +55,6 @@
           <div class="hidden lg:flex items-center gap-1 xl:gap-2 font-medium font-bn text-slate-700">
             <a href="/index.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">হোম</a>
             <a href="/about.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">আমাদের পরিচিতি</a>
-            <a href="/courses.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">কোর্সসমূহ</a>
             <a href="/teachers.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">শিক্ষক পরিষদ</a>
             <a href="/achievements.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">সাফল্যের নজির</a>
             <a href="/gallery.html" class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg text-sm xl:text-[15px] transition-all whitespace-nowrap hover:text-sky-600 hover:bg-slate-100/80">ক্যাম্পাস ও পরিবেশ</a>
@@ -110,10 +109,6 @@
           </a>
           <a href="/about.html" class="w-full text-left px-3.5 py-3 rounded-xl text-base font-medium flex items-center justify-between text-slate-800 hover:bg-slate-100">
             <span>আমাদের পরিচিতি</span>
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-          </a>
-          <a href="/courses.html" class="w-full text-left px-3.5 py-3 rounded-xl text-base font-medium flex items-center justify-between text-slate-800 hover:bg-slate-100">
-            <span>কোর্সসমূহ</span>
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </a>
           <a href="/teachers.html" class="w-full text-left px-3.5 py-3 rounded-xl text-base font-medium flex items-center justify-between text-slate-800 hover:bg-slate-100">
@@ -217,19 +212,18 @@
           <span>/</span>
           <span class="text-white font-semibold">যোগাযোগ ও ভর্তি তথ্য</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">সরাসরি যোগাযোগ ও অনলাইন ভর্তি অনুসন্ধান</h1>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">সরাসরি যোগাযোগ ও ভর্তি তথ্য</h1>
         <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-          কুষ্টিয়া সরকারি কলেজের বিপরীতে একমাত্র কেন্দ্রীয় ক্যাম্পাস। যে কোনো তথ্য জানতে কল করুন অথবা নিচের ফরম পূরণ করে
-          অফিশিয়াল টোকেন সংগ্রহ করুন।
+          কুষ্টিয়া সরকারি কলেজের বিপরীতে একমাত্র কেন্দ্রীয় ক্যাম্পাস। যে কোনো তথ্য জানতে সরাসরি কল করুন অথবা ক্যাম্পাসে চলে আসুন।
         </p>
       </div>
     </div>
 
     <section class="py-16 sm:py-24 bg-white border-t border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="max-w-3xl mx-auto">
           <!-- Contact Details Column -->
-          <div class="lg:col-span-5 space-y-6 font-bn">
+          <div class="space-y-6 font-bn">
             <span
               class="inline-block px-3 py-1 bg-rose-100 text-[#e11d48] rounded-full text-xs font-bold tracking-wide uppercase font-sans">
               Direct Contact & Admission
@@ -291,81 +285,6 @@
                 </svg>
                 <span>সরাসরি হোয়াটসঅ্যাপে চ্যাট করুন</span>
               </a>
-            </div>
-          </div>
-
-          <!-- Admission Inquiry Form -->
-          <div class="lg:col-span-7">
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8 font-bn shadow-sm">
-              <h3 class="text-xl font-bold text-[#0b1d3a] mb-1">ভর্তি তথ্য অনুসন্ধান ফরম</h3>
-              <p class="text-xs text-slate-500 mb-6">আপনার তথ্য পূরণ করুন, আমাদের প্রতিনিধি অতি দ্রুত আপনার সাথে যোগাযোগ
-                করবেন।</p>
-
-              <form id="inquiry-form" onsubmit="window.handleInquirySubmit(event)" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">শিক্ষার্থীর পুরো নাম *</label>
-                    <input type="text" id="inquiry-name" required placeholder="নাম লিখুন"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">মোবাইল নম্বর *</label>
-                    <input type="tel" id="inquiry-phone" required placeholder="০১XXXXXXXXX"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">আগ্রহী বিভাগ / ইউনিট *</label>
-                    <select id="inquiry-unit"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm text-slate-700 cursor-pointer">
-                      <option value="বিজ্ঞান বিভাগ (মেডিকেল/ভার্সিটি 'ক'/প্রকৌশল)">বিজ্ঞান বিভাগ (মেডিকেল/ভার্সিটি
-                        'ক'/প্রকৌশল)</option>
-                      <option value="মানবিক বিভাগ (ভার্সিটি 'খ'/আইন)">মানবিক বিভাগ (ভার্সিটি 'খ'/আইন)</option>
-                      <option value="ব্যবসায় শিক্ষা বিভাগ (ভার্সিটি 'গ')">ব্যবসায় শিক্ষা বিভাগ (ভার্সিটি 'গ')</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">বর্তমান কলেজ / পাসের সন</label>
-                    <input type="text" id="inquiry-college" placeholder="যেমন: কুষ্টিয়া সরকারি কলেজ"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">অভিভাবকের মোবাইল নম্বর
-                      (ঐচ্ছিক)</label>
-                    <input type="tel" id="inquiry-guardian" placeholder="অভিভাবকের নম্বর"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">এসএসসি/এইচএসসি জিপিএ
-                      (ঐচ্ছিক)</label>
-                    <input type="text" id="inquiry-gpa" placeholder="যেমন: ৫.০০ / গোল্ডেন এ+"
-                      class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm" />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">আপনার কোনো নির্দিষ্ট প্রশ্ন থাকলে
-                    লিখুন</label>
-                  <textarea id="inquiry-note" rows="3" placeholder="যেমন: অফলাইন ব্যাচের সময়সূচী জানতে চাই..."
-                    class="inquiry-input w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm"></textarea>
-                </div>
-
-                <div class="pt-2">
-                  <button type="submit"
-                    class="w-full sm:w-auto bg-[#0b1d3a] hover:bg-[#0284c7] text-white font-bold px-8 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                    </svg>
-                    <span>তথ্য পাঠান</span>
-                  </button>
-                </div>
-              </form>
             </div>
           </div>
         </div>
@@ -476,74 +395,6 @@
     </section>
   </main>
 
-  <!-- Admission Slip / Token Modal -->
-  <div id="modal-slip"
-    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div
-      class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto custom-scrollbar border border-slate-200 shadow-2xl font-bn">
-      <div class="p-6 bg-emerald-600 text-white rounded-t-2xl text-center space-y-2">
-        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto">
-          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold">ভর্তি তথ্য অনুসন্ধান গৃহীত হয়েছে!</h3>
-        <p class="text-xs text-emerald-100">সোহান'স কোচিং কুষ্টিয়া কেন্দ্রীয় ক্যাম্পাসে আপনার আবেদন টোকেন নিবন্ধিত
-          হয়েছে।</p>
-      </div>
-
-      <div class="p-6 space-y-5 text-sm" id="printable-slip">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
-          <span class="text-xs text-slate-500 font-sans uppercase tracking-wider">Official Tracking Token</span>
-          <div class="flex items-center justify-center gap-2">
-            <span id="slip-token" class="text-2xl font-mono font-extrabold text-[#0b1d3a]"></span>
-            <button type="button" onclick="window.copySlipToken()"
-              class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-slate-200 transition cursor-pointer"
-              title="Copy Token">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-              </svg>
-            </button>
-          </div>
-          <div id="slip-copy-feedback" class="hidden text-[11px] text-emerald-600 font-bold">টোকেন কপি হয়েছে!</div>
-        </div>
-
-        <div class="space-y-2 text-xs border-y border-slate-100 py-3">
-          <div class="flex justify-between"><span class="text-slate-500">শিক্ষার্থীর নাম:</span><span id="slip-name"
-              class="font-bold text-slate-800"></span></div>
-          <div class="flex justify-between"><span class="text-slate-500">মোবাইল নম্বর:</span><span id="slip-phone"
-              class="font-bold text-slate-800"></span></div>
-          <div class="flex justify-between"><span class="text-slate-500">নির্বাচিত বিভাগ/ইউনিট:</span><span
-              id="slip-unit" class="font-bold text-sky-700"></span></div>
-          <div class="flex justify-between"><span class="text-slate-500">কলেজ:</span><span id="slip-college"
-              class="font-bold text-slate-800"></span></div>
-          <div class="flex justify-between"><span class="text-slate-500">ক্যাম্পাস:</span><span
-              class="font-bold text-slate-800">কুষ্টিয়া সরকারি কলেজের সামনে (একমাত্র শাখা)</span></div>
-        </div>
-
-        <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-900 leading-relaxed">
-          <strong>নির্দেশনা:</strong> এই টোকেন নম্বরটি সংরক্ষণ করুন অথবা কুষ্টিয়া সরকারি কলেজের সম্মুখস্থ অফিসে গিয়ে এই
-          স্লিপ প্রদর্শন করে সরাসরি ব্যাচ কনফার্মেশন ও লেকচার শিট সংগ্রহ করুন।
-        </div>
-      </div>
-
-      <div class="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onclick="window.print()"
-          class="px-4 py-2 bg-white border border-slate-300 text-slate-700 hover:text-sky-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>স্লিপ প্রিন্ট করুন</span>
-        </button>
-        <button type="button" onclick="window.closeSlipModal()"
-          class="px-6 py-2 bg-[#0b1d3a] hover:bg-sky-600 text-white rounded-xl text-xs font-bold transition cursor-pointer">ঠিক
-          আছে</button>
-      </div>
-    </div>
-  </div>
-
   <!-- FOOTER -->
   <footer class="bg-[#071224] text-slate-400 font-bn text-sm border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -582,6 +433,20 @@
               </svg>
               <span>ঠিকানা: কুষ্টিয়া সরকারি কলেজের সামনে, কুষ্টিয়া, বাংলাদেশ</span>
             </p>
+            <div class="pt-2">
+              <a
+                href="https://www.facebook.com/YOUR_PAGE_USERNAME"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="আমাদের ফেসবুক পেজ ভিজিট করুন"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] active:scale-95 text-white text-xs font-semibold transition shadow-xs"
+              >
+                <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+                </svg>
+                <span>ফেসবুক পেজ ভিজিট করুন</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -590,7 +455,6 @@
           <ul class="space-y-2 text-xs">
             <li><a href="/index.html" class="hover:text-white transition">হোম পেজ</a></li>
             <li><a href="/about.html" class="hover:text-white transition">আমাদের সম্পর্কে</a></li>
-            <li><a href="/courses.html" class="hover:text-white transition">কোর্সসমূহ</a></li>
             <li><a href="/teachers.html" class="hover:text-white transition">শিক্ষক পরিষদ</a></li>
             <li><a href="/achievements.html" class="hover:text-white transition">ভর্তি সাফল্য</a></li>
             <li><a href="/gallery.html" class="hover:text-white transition">ক্যাম্পাস গ্যালারি (স্লাইডার)</a></li>
@@ -600,12 +464,12 @@
 
         <div class="space-y-3">
           <h4 class="font-bold text-white text-base">ভর্তি প্রোগ্রাম</h4>
-          <ul class="space-y-2 text-xs">
-            <li><a href="/courses.html" class="hover:text-white transition">ভার্সিটি 'ক' ও ইঞ্জিনিয়ারিং</a></li>
-            <li><a href="/courses.html" class="hover:text-white transition">মেডিকেল ও ডেন্টাল স্পেশাল</a></li>
-            <li><a href="/courses.html" class="hover:text-white transition">মানবিক ও ঢাবি 'খ' ইউনিট</a></li>
-            <li><a href="/courses.html" class="hover:text-white transition">ব্যবসায় শিক্ষা ও 'গ' ইউনিট</a></li>
-            <li><a href="/courses.html" class="hover:text-white transition">মডেল টেস্ট ও ওএমআর প্রোগ্রাম</a></li>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li>ভার্সিটি 'ক' ও ইঞ্জিনিয়ারিং</li>
+            <li>মেডিকেল ও ডেন্টাল স্পেশাল</li>
+            <li>মানবিক ও ঢাবি 'খ' ইউনিট</li>
+            <li>ব্যবসায় শিক্ষা ও 'গ' ইউনিট</li>
+            <li>মডেল টেস্ট ও ওএমআর প্রোগ্রাম</li>
           </ul>
         </div>
 
