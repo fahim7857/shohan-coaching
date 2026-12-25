@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Disallow sensitive admin panel from search engine crawlers
+Disallow: /admin.html
+
+Sitemap: https://shohancoaching.com/sitemap.xml
